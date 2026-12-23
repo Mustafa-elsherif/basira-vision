@@ -52,11 +52,29 @@ function decode(entry, key) {
   if (raw.length !== count * 4) throw new Error("a weight does not match its shape");
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return { data: new Float32Array(bytes.buffer), shape };
+  const data = new Float32Array(bytes.buffer);
+  if (!data.every(Number.isFinite)) throw new Error("invalid weight");
+  return { data, shape };
 }
 
 function loadModel(payload) {
   if (payload.format !== "basira-1") throw new Error("unknown model format");
+  if (payload.letters !== "ابتثجحخدذرزسشصضطظعغفقكلمنهوي" ||
+      !Number.isFinite(payload.temperature) || payload.temperature <= 0)
+    throw new Error("invalid alphabet or temperature");
+  const expected = [[32,1,3,3],[32,32,3,3],null,[64,32,3,3],[64,64,3,3],
+                    null,[128,64,3,3],null,[28,128]];
+  if (!Array.isArray(payload.layers) || payload.layers.length !== expected.length)
+    throw new Error("invalid layer count");
+  expected.forEach((shape,i) => {
+    const layer = payload.layers[i];
+    const type = !shape ? "pool" : shape.length === 4 ? "conv" : "dense";
+    if (layer.type !== type) throw new Error("unexpected layer type");
+    if (!shape) return;
+    if (JSON.stringify(shape) !== JSON.stringify(layer.weight_shape) ||
+        JSON.stringify([shape[0]]) !== JSON.stringify(layer.bias_shape))
+      throw new Error("invalid layer shape");
+  });
   const layers = payload.layers.map((e) =>
     e.type === "pool" ? { type: "pool" } : { type: e.type, weight: decode(e, "weight"), bias: decode(e, "bias") });
   return { letters: [...payload.letters], temperature: payload.temperature, layers };
