@@ -1,6 +1,6 @@
 // Reads a JSON job on standard input and prints the browser code's answer.
 const fs = require("fs");
-const Basira = require("../web/basira.js");
+const Basira = require("../docs/basira.js");
 const job = JSON.parse(fs.readFileSync(0, "utf8"));
 const out = {};
 if (job.image) out.normalized = Array.from(Basira.normalize(Float32Array.from(job.image), job.h, job.w));

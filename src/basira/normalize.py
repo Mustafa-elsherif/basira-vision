@@ -1,6 +1,6 @@
 """Bring any drawing into the dataset's frame: cropped, squared, 20 px, centred.
 
-``web/basira.js`` repeats this procedure step by step, so a letter drawn in
+``docs/basira.js`` repeats this procedure step by step, so a letter drawn in
 the browser reaches the model in the same form as the training images.
 """
 

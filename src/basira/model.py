@@ -33,7 +33,7 @@ class LetterNet(nn.Module):
 def fold(model: LetterNet) -> list[dict]:
     """Merge each batch norm into the convolution before it.
 
-    The result is a plain list of layers that ``web/basira.js`` can run.
+    The result is a plain list of layers that ``docs/basira.js`` can run.
     """
     layers: list[dict] = []
     modules = list(model.features)
