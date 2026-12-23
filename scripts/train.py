@@ -1,4 +1,4 @@
-"""Train on 85% of the training pages and keep the epoch that scores best on the rest."""
+"""Fit on grouped samples and select the best validation epoch."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import torch
+from safetensors.torch import save_file
 
 from basira.data import load, split_validation
 from basira.export import save
@@ -28,6 +29,8 @@ def main() -> None:
     model, history = fit(to_tensor(train), to_tensor(valid), settings)
     valid_x, valid_y = to_tensor(valid)
     folder = ROOT / "runs" / args.name
+    folder.mkdir(parents=True, exist_ok=True)
+    save_file(model.state_dict(), folder / "before_calibration.safetensors")
     save(folder, model, logits_of(model, valid_x), valid_y)
     (folder / "history.json").write_text(json.dumps(history, indent=1) + "\n")
 

@@ -49,3 +49,30 @@ def test_command_reports_unreadable_files(tmp_path, capsys, monkeypatch, reader)
     Image.new("L", (40, 40), 255).save(good)
     assert main(["read", str(bad), str(good)]) == 1
     assert "cannot read" in capsys.readouterr().err
+
+
+def test_file_limits_do_not_change_process_settings(reader, tmp_path):
+    path = tmp_path / "blank.png"
+    Image.new("L", (12, 12), 255).save(path)
+    original = Image.MAX_IMAGE_PIXELS
+    assert not reader.read_file(path)
+    assert original == Image.MAX_IMAGE_PIXELS
+
+
+@pytest.mark.parametrize("top", [-1, 0, 29])
+def test_invalid_result_count(reader, top):
+    with pytest.raises(ValueError, match="top"):
+        reader.read_ink(np.zeros((4, 4)), top)
+
+
+def test_invalid_pixels(reader):
+    with pytest.raises(ValueError, match="finite"):
+        reader.read_ink(np.full((4, 4), np.nan))
+
+
+def test_transparent_black_canvas_is_paper():
+    image = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    image.putpixel((12, 12), (0, 0, 0, 255))
+    ink = image_to_ink(image)
+    assert ink[0, 0] == 0
+    assert ink[12, 12] == 1

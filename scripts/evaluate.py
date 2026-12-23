@@ -1,4 +1,4 @@
-"""Score the network, the baselines and the browser path on the 12 unseen test writers."""
+"""Score the network, the baselines and the browser path on the published test split."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from basira.train import logits_of, to_tensor
 
 ROOT = Path(__file__).resolve().parent.parent
 # Writer ids are not published. Each run of 56 test images covers the alphabet
-# twice in order, which matches one writer filling one row of the form.
+# twice in order. This is a block bootstrap, not verified writer identity.
 BLOCK = 56
 
 
@@ -81,7 +81,7 @@ def main() -> None:
 
     if args.baselines:
         train, _ = split_validation(train_all)
-        tx, ty = to_tensor(train)  # The same writers the network learned from.
+        tx, ty = to_tensor(train)  # The same samples the network learned from.
         result = {}
         for name, estimator in baselines().items():
             started = time.perf_counter()

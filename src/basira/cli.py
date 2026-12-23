@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 
-from PIL import UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 
 from .reader import Reader
 
@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in args.images:
         try:
             guesses = reader.read_file(path)
-        except (OSError, UnidentifiedImageError, ValueError) as exc:
+        except (OSError, UnidentifiedImageError, ValueError, Image.DecompressionBombError) as exc:
             print(f"{path}: cannot read ({exc.__class__.__name__})", file=sys.stderr)
             status = 1
             continue

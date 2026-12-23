@@ -46,3 +46,19 @@ def test_scores_match(tmp_path):
     x = torch.rand(3, 1, 32, 32)
     out = run({"model": str(tmp_path / "web.json"), "inputs": x.flatten(1).tolist()})
     assert np.abs(np.array(out["scores"]) - model(x).detach().numpy()).max() < 1e-3
+
+
+def test_published_checkpoint_matches_javascript():
+    from basira.export import load
+
+    root = RUNNER.parents[1]
+    folder = root / "src/basira/weights"
+    public = root / "docs/model.json"
+    model, temperature = load(folder)
+    assert temperature == json.loads(public.read_text())["temperature"]
+    x = torch.zeros((3, 1, 32, 32))
+    x[0, 0, 6:26, 16] = 1
+    x[1, 0, 7:19, 10:13] = 1
+    x[2, 0, 15:18, 6:25] = 1
+    output = run({"model": str(public), "inputs": x.flatten(1).tolist()})
+    assert np.max(np.abs(np.array(output["scores"]) - model(x).detach().numpy())) < 1e-3

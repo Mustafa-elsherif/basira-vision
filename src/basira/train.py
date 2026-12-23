@@ -93,8 +93,8 @@ def fit(
 
 def fit_temperature(logits: Tensor, labels: Tensor) -> float:
     """One number that makes confidence match accuracy on held-out data."""
-    # Scores come from inference mode; autograd needs ordinary tensors.
-    logits, labels = logits.clone(), labels.clone()
+    # LBFGS needs ordinary tensors to differentiate with respect to temperature.
+    logits, labels = logits.detach().clone(), labels.detach().clone()
     log_t = torch.zeros(1, requires_grad=True)
     optimizer = torch.optim.LBFGS([log_t], lr=0.1, max_iter=200)
 

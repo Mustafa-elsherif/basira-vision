@@ -14,19 +14,19 @@
   function family(a, b) { return a !== b && FAMILIES.some((f) => f.includes(a) && f.includes(b)); }
 
   function reset() {
-    clearTimeout(timer);
+    clearTimeout(timer); drawing = false;
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, pad.width, pad.height);
     ctx.strokeStyle = "#111"; ctx.lineWidth = 16; ctx.lineCap = ctx.lineJoin = "round";
     say(el("p", practice ? "اكتب الحرف المطلوب في المربع." : "ارسم حرفا في المربع.", "others"));
   }
 
   function point(e) { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; }
-  pad.addEventListener("pointerdown", (e) => { clearTimeout(timer); drawing = true; last = point(e); pad.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 8, 0, 7); ctx.fillStyle = "#111"; ctx.fill(); });
-  pad.addEventListener("pointermove", (e) => { if (!drawing) return; const p = point(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; });
+  pad.addEventListener("pointerdown", (e) => { if (!model || !e.isPrimary) return; clearTimeout(timer); drawing = true; last = point(e); pad.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 8, 0, 7); ctx.fillStyle = "#111"; ctx.fill(); });
+  pad.addEventListener("pointermove", (e) => { if (!drawing || !e.isPrimary) return; const p = point(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; });
   // Wait a moment after each stroke, because dots usually follow the body.
-  function lift() { if (!drawing) return; drawing = false; clearTimeout(timer); timer = setTimeout(guess, 500); }
-  pad.addEventListener("pointerup", lift);
-  pad.addEventListener("pointercancel", lift);
+  pad.addEventListener("pointerup", (e) => { if (!drawing || !e.isPrimary) return; drawing = false; clearTimeout(timer); timer = setTimeout(guess, 500); });
+
+  pad.addEventListener("pointercancel", (e) => { if (e.isPrimary) reset(); });
 
   function guess() {
     if (!model) return;
@@ -62,6 +62,7 @@
     document.getElementById("mode-free").setAttribute("aria-pressed", String(!on));
     document.getElementById("mode-practice").setAttribute("aria-pressed", String(on));
     target.hidden = nextButton.hidden = !on;
+    if (!model) return;
     if (on) pick(); else { practice = null; reset(); }
   }
 
@@ -73,6 +74,6 @@
   reset();
   say(el("p", "جار تحميل النموذج…", "others"));
   fetch("model.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-    .then((payload) => { model = Basira.loadModel(payload); reset(); })
+    .then((payload) => { model = Basira.loadModel(payload); setMode(document.getElementById("mode-practice").getAttribute("aria-pressed") === "true"); })
     .catch(() => say(el("p", "تعذر تحميل النموذج. أعد تحميل الصفحة.", "warn")));
 })();

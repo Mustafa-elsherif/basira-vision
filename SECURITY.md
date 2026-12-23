@@ -4,7 +4,7 @@ Report a problem privately through **Security → Report a vulnerability** on th
 
 ## Privacy
 
-The page runs the model inside the browser. Drawings never leave the device: the page has no upload, no analytics and no third-party script. A content policy limits the page to files from its own site, so an injected script could not send data elsewhere.
+The page runs the model inside the browser. Drawings never leave the device: the page has no upload, no analytics and no third-party script. The page limits network requests and executable scripts to its own origin. The hosting service receives standard requests for the site and model files.
 
 ## Safe loading
 
@@ -15,4 +15,8 @@ The page runs the model inside the browser. Drawings never leave the device: the
 
 ## Limits
 
-GitHub Pages cannot send response headers, so the content policy is set in a `<meta>` tag. That form does not support `frame-ancestors`, so the page can be framed by other sites. It holds nothing worth stealing by framing.
+GitHub Pages cannot send response headers, so the content policy is set in a `<meta>` tag. That form does not support `frame-ancestors`, so the page can be framed by other sites. Open the published URL directly before drawing. Never upload sensitive documents to third-party tools.
+
+## Local input
+
+The CLI checks dimensions before decoding pixels and limits images to 20 million pixels. Use isolated, small letter crops. The CLI prints the supplied file name. Keep paths out of shared logs if they contain personal information. The page uses a drawing pad and does not ask for camera, file or account access.
