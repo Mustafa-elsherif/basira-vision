@@ -36,3 +36,9 @@ def test_temperature_cools_overconfident_scores():
     logits = torch.randn(500, 5)
     logits[torch.arange(250), labels[:250]] += 3  # Half are right.
     assert fit_temperature(logits * 10, labels) > 3
+
+
+def test_temperature_accepts_scores_from_inference_mode():
+    with torch.inference_mode():
+        logits = torch.randn(50, 5)
+    assert fit_temperature(logits, torch.randint(0, 5, (50,))) > 0

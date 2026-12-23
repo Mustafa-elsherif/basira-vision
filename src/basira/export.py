@@ -20,8 +20,9 @@ FORMAT = "basira-1"
 def save(folder: str | Path, model: LetterNet, valid_logits, valid_labels) -> float:
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    temperature = fit_temperature(valid_logits, valid_labels)
+    # Weights first, so a later failure cannot lose a finished training run.
     save_file(model.state_dict(), folder / "model.safetensors")
+    temperature = fit_temperature(valid_logits, valid_labels)
     layers = []
     for layer in fold(model):
         entry = {"type": layer["type"]}
