@@ -1,19 +1,20 @@
 # Contributing
 
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ".[dev]"
-pytest              # browser tests also need Node.js
+Use Python 3.12 with CPU PyTorch and Node.js 22 or newer.
+
+```sh
+python -m pip install -e ".[dev]"
+python -m pytest -q
+node --test tests/model.test.js
 ruff check . && ruff format --check .
 ```
 
-To retrain:
+Follow the [release recipe](README.md#reproduce-this-run) on a separate branch. Choose hyperparameters on validation data. Keep the test partition for final measurement. For a new checkpoint, update all of the following together.
 
-```bash
-python scripts/prepare_data.py
-python scripts/train.py                  # about 10 minutes on two CPU cores
-python scripts/evaluate.py --baselines
-python scripts/publish.py                # copies the browser weights into docs/
-```
+- Python safetensors file and folded web weights
+- Training history and calibration measurements
+- Per-letter confusion matrix and comparison report
+- Model limitations and any changes to preprocessing
+- Mobile and desktop drawing checks using the Pages workflow
 
-Choose settings on the validation writers. The test writers are for the final report only.
+Keep raw scans and runs out of Git. Reproduce UI problems with simple drawn strokes rather than identifying samples.
