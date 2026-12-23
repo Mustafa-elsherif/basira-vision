@@ -1,4 +1,4 @@
-"""Train on 40 writers, keeping the epoch that scores best on the other 8."""
+"""Fit on grouped samples and select the best validation epoch."""
 
 from __future__ import annotations
 

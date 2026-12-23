@@ -1,4 +1,4 @@
-"""Reading the dataset and splitting it without mixing writers."""
+"""Reading the dataset and holding out contiguous sample groups."""
 
 from __future__ import annotations
 
@@ -57,8 +57,8 @@ def split_validation(
 ) -> tuple[Letters, Letters]:
     """Hold out the last blocks of every letter.
 
-    The files do not name the writers, but each writer's samples sit next to
-    each other in blocks of eight. A random split would put one person's
+    The files do not name writers. We assume repeated examples sit next to
+    each other in blocks of eight. A random split could put one person's
     writing on both sides and make validation look better than it is.
     """
     held = np.zeros(len(train), dtype=bool)
