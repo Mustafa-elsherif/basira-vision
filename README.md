@@ -21,9 +21,11 @@ The selected **142,780 parameter** CNN was evaluated on **3,360 held-out scans**
 | Logistic regression | 79.26% | — |
 | k nearest neighbours | 83.27% | — |
 | PCA and RBF support vector machine | 87.53% | — |
-| Basira CNN | **97.50%** | **99.67%** |
+| Basira CNN | **98.10%** | **99.85%** |
 
-The 95% block bootstrap interval for top-1 was 96.64% to 98.27%. Expected calibration error changed from 6.77% to 1.02%. Under the stronger synthetic distortion setting, top-1 fell to 92.80%. The augmented test is a stress check on the same images.
+The 95% block bootstrap interval for top-1 was 97.26% to 98.81%. The paper that introduced the data reports 94.9% on the same test set. Expected calibration error changed from 6.24% to 0.58%. Under the stronger synthetic distortion setting, top-1 fell to 94.05%. The augmented test is a stress check on the same images.
+
+Training without tilt, size and position changes reached 97.23%, and only 86.93% under strong distortion. The [evaluation](docs/evaluation.md) compares the two runs.
 
 The top-three column measures how often the right letter appears among three choices. Confidence is calibrated using a temperature fitted on validation examples. Inspect the [complete metrics](docs/results.json) or the [28 × 28 confusion counts](docs/letters.json). Each row is one true character in Arabic alphabet order and each column is a predicted character. Drawings from a phone can look quite different from the scanned samples.
 
@@ -59,11 +61,12 @@ From the checkout, install in editable mode so scripts use the current source. T
 ```sh
 python -m pip install -e ".[dev]"
 python scripts/prepare_data.py
-python scripts/train.py --epochs 12 --name pilot
-python scripts/evaluate.py --runs pilot --baselines
-python scripts/letter_report.py --run pilot
-python scripts/publish.py --run pilot
-cp runs/pilot/history.json docs/history.json
+python scripts/train.py --name model
+python scripts/train.py --strength 0 --name no-augmentation
+python scripts/evaluate.py --runs model no-augmentation --baselines
+python scripts/letter_report.py --run model
+python scripts/publish.py --run model
+cp runs/model/history.json docs/history.json
 python -m pytest -q
 ```
 

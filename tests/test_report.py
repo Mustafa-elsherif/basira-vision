@@ -23,6 +23,6 @@ def test_confusion_totals():
     report = json.loads((folder / "results.json").read_text())
     n = report["test_images"]
     assert n == sum(r["count"] for r in rows)
-    network = report["networks"]["pilot"]
+    network = report["networks"]["model"]
     for key, score in (("correct", "accuracy"), ("top3", "top3_accuracy")):
         assert round(sum(r[key] for r in rows) / n, 4) == network[score]

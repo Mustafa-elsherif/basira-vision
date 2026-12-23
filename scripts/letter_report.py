@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", default="pilot")
+    parser.add_argument("--run", default="model")
     args = parser.parse_args()
     torch.set_num_threads(2)
     _, test = load(ROOT / "data/letters.npz")
