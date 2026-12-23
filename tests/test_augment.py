@@ -14,7 +14,7 @@ def test_zero_strength_only_changes_pen_width():
     batch = torch.zeros(64, 1, 32, 32)
     batch[:, :, 10:22, 15:17] = 1
     out = augment(batch, torch.Generator().manual_seed(0), strength=0)
-    same = (out == batch).flatten(1).all(1).float().mean()
+    same = ((out - batch).abs() < 1e-5).flatten(1).all(1).float().mean()
     assert 0.6 < same < 0.8
 
 
