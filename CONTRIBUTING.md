@@ -11,8 +11,9 @@ To retrain:
 
 ```bash
 python scripts/prepare_data.py
-python scripts/train.py                  # about 10 minutes on two CPU cores
-python scripts/evaluate.py --baselines
+python scripts/train.py                  # about 8 minutes on two CPU cores
+python scripts/train.py --strength 0 --name no-augmentation
+python scripts/evaluate.py --runs model no-augmentation --baselines
 python scripts/publish.py                # copies the browser weights into docs/
 ```
 
