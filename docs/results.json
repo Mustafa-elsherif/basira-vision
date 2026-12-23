@@ -1,0 +1,102 @@
+{
+  "test_images": 3360,
+  "test_blocks": 60,
+  "networks": {
+    "pilot": {
+      "parameters": 142780,
+      "accuracy": 0.975,
+      "ci95": [
+        0.9664,
+        0.9827
+      ],
+      "top3_accuracy": 0.9967,
+      "temperature": 0.617,
+      "calibration_error_raw": 0.0677,
+      "calibration_error_calibrated": 0.0102,
+      "errors_within_family": 0.4286,
+      "confusions": [
+        {
+          "true": "ق",
+          "predicted": "ف",
+          "count": 6,
+          "same_family": true
+        },
+        {
+          "true": "ظ",
+          "predicted": "ط",
+          "count": 6,
+          "same_family": true
+        },
+        {
+          "true": "ذ",
+          "predicted": "ز",
+          "count": 6,
+          "same_family": false
+        },
+        {
+          "true": "ز",
+          "predicted": "ذ",
+          "count": 5,
+          "same_family": false
+        },
+        {
+          "true": "ز",
+          "predicted": "ر",
+          "count": 5,
+          "same_family": true
+        },
+        {
+          "true": "د",
+          "predicted": "ر",
+          "count": 4,
+          "same_family": false
+        },
+        {
+          "true": "ن",
+          "predicted": "ك",
+          "count": 4,
+          "same_family": false
+        },
+        {
+          "true": "د",
+          "predicted": "ذ",
+          "count": 3,
+          "same_family": true
+        }
+      ],
+      "answered_when_sure": 0.983,
+      "accuracy_when_sure": 0.9827,
+      "distorted_test": {
+        "strength_1": 0.9649,
+        "strength_2": 0.928
+      },
+      "python_ms_per_letter": 7.69
+    }
+  },
+  "baselines": {
+    "Logistic regression": {
+      "accuracy": 0.7926,
+      "ci95": [
+        0.7664,
+        0.8167
+      ],
+      "fit_seconds": 16.2
+    },
+    "k nearest neighbours": {
+      "accuracy": 0.8327,
+      "ci95": [
+        0.8119,
+        0.853
+      ],
+      "fit_seconds": 0.8
+    },
+    "PCA and RBF support vector machine": {
+      "accuracy": 0.8753,
+      "ci95": [
+        0.8554,
+        0.8932
+      ],
+      "fit_seconds": 9.7
+    }
+  }
+}
