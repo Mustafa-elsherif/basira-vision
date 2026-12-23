@@ -54,6 +54,5 @@ class Reader:
         ]
 
     def read_file(self, path: str | Path, top: int = 3) -> list[Guess]:
-        Image.MAX_IMAGE_PIXELS = MAX_PIXELS
         with Image.open(path) as image:
             return self.read_ink(image_to_ink(image), top)

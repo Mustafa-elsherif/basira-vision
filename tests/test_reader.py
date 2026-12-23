@@ -49,3 +49,11 @@ def test_command_reports_unreadable_files(tmp_path, capsys, monkeypatch, reader)
     Image.new("L", (40, 40), 255).save(good)
     assert main(["read", str(bad), str(good)]) == 1
     assert "cannot read" in capsys.readouterr().err
+
+
+def test_file_limits_do_not_change_process_settings(reader, tmp_path):
+    path = tmp_path / "blank.png"
+    Image.new("L", (12, 12), 255).save(path)
+    original = Image.MAX_IMAGE_PIXELS
+    assert not reader.read_file(path)
+    assert Image.MAX_IMAGE_PIXELS == original
