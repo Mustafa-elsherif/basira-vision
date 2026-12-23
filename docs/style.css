@@ -21,3 +21,4 @@ canvas{width:280px;height:280px;max-width:100%;aspect-ratio:1;background:#fff;bo
 .good{color:var(--good)}.warn{color:var(--warn)}
 footer{margin-top:2.5rem;font-size:.9rem}
 a{color:var(--mark)}
+summary{cursor:pointer;color:var(--mark)}select{font:inherit;background:#fff;padding:.3rem;border:1px solid var(--line);border-radius:6px}details{padding:1rem 0;border-top:1px solid var(--line)}

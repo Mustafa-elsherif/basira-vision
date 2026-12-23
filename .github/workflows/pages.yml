@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
-      - run: mkdir _site && cp docs/index.html docs/basira.js docs/app.js docs/style.css docs/model.json _site/
+      - run: node --test tests/model.test.js && mkdir _site && cp docs/index.html docs/basira.js docs/app.js docs/style.css docs/model.json docs/letters.json docs/breakdown.js _site/
       - run: python -m pip install playwright==1.56.0
       - run: python tests/browser_smoke.py
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa

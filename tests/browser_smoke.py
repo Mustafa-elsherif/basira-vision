@@ -31,6 +31,10 @@ def exercise(page, width):
     page.mouse.up()
     page.locator(".guess").wait_for()
     assert "٪" in page.inner_text("#result")
+    page.click("summary")
+    page.select_option("#letter-picker", index=2)
+    assert "120" in page.inner_text("#breakdown")
+    assert "تاء" in page.inner_text("#breakdown")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     assert not errors, errors
     if os.getenv("CAPTURE") and width == 1280:
