@@ -1,4 +1,4 @@
-"""Choose settings on validation writers, then train the final model on all training writers."""
+"""Train on 40 writers, keeping the epoch that scores best on the other 8."""
 
 from __future__ import annotations
 

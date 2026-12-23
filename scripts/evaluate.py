@@ -86,7 +86,7 @@ def main() -> None:
 
     if args.baselines:
         train, _ = split_validation(train_all)
-        tx, ty = to_tensor(train_all)
+        tx, ty = to_tensor(train)  # The same writers the network learned from.
         result = {}
         for name, estimator in baselines().items():
             started = time.perf_counter()
