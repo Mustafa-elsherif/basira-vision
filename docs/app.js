@@ -60,6 +60,7 @@
     document.getElementById("mode-free").setAttribute("aria-pressed", String(!on));
     document.getElementById("mode-practice").setAttribute("aria-pressed", String(on));
     target.hidden = nextButton.hidden = !on;
+    if (!model) return;
     if (on) pick(); else { practice = null; reset(); }
   }
 
@@ -71,6 +72,6 @@
   reset();
   say(el("p", "جار تحميل النموذج…", "others"));
   fetch("model.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-    .then((payload) => { model = Basira.loadModel(payload); reset(); })
+    .then((payload) => { model = Basira.loadModel(payload); setMode(document.getElementById("mode-practice").getAttribute("aria-pressed") === "true"); })
     .catch(() => say(el("p", "تعذر تحميل النموذج. أعد تحميل الصفحة.", "warn")));
 })();
