@@ -28,6 +28,9 @@ def image_to_ink(image: Image.Image) -> np.ndarray:
     """Grey values in [0, 1] with bright ink, whichever way round the photo is."""
     if image.width * image.height > MAX_PIXELS:
         raise ValueError("the image is too large")
+    if "A" in image.getbands() or "transparency" in image.info:
+        rgba = image.convert("RGBA")
+        image = Image.alpha_composite(Image.new("RGBA", image.size, "white"), rgba)
     grey = np.asarray(image.convert("L"), dtype=np.float64) / 255
     # Most of a page is background, so a bright median means dark ink.
     return 1 - grey if np.median(grey) > 0.5 else grey
