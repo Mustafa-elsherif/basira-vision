@@ -1,0 +1,15 @@
+name: Wrong letter
+description: The page misreads a clearly written letter
+labels: [quality]
+body:
+  - type: input
+    id: letter
+    attributes: { label: The letter you wrote }
+    validations: { required: true }
+  - type: input
+    id: guess
+    attributes: { label: What the page said }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes: { label: Anything else, description: "Device, pen or finger, and whether it happens every time." }
