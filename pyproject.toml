@@ -21,6 +21,7 @@ basira = "basira.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/basira"]
+artifacts = ["src/basira/weights/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
