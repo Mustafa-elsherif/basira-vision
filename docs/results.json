@@ -1,0 +1,170 @@
+{
+  "test_images": 3360,
+  "test_blocks": 60,
+  "networks": {
+    "model": {
+      "parameters": 142780,
+      "accuracy": 0.981,
+      "ci95": [
+        0.9726,
+        0.9881
+      ],
+      "top3_accuracy": 0.9985,
+      "temperature": 0.636,
+      "calibration_error_raw": 0.0624,
+      "calibration_error_calibrated": 0.0058,
+      "errors_within_family": 0.4062,
+      "confusions": [
+        {
+          "true": "ظ",
+          "predicted": "ط",
+          "count": 6,
+          "same_family": true
+        },
+        {
+          "true": "ذ",
+          "predicted": "ز",
+          "count": 6,
+          "same_family": false
+        },
+        {
+          "true": "د",
+          "predicted": "ر",
+          "count": 4,
+          "same_family": false
+        },
+        {
+          "true": "ض",
+          "predicted": "ص",
+          "count": 4,
+          "same_family": true
+        },
+        {
+          "true": "ز",
+          "predicted": "ذ",
+          "count": 3,
+          "same_family": false
+        },
+        {
+          "true": "ذ",
+          "predicted": "د",
+          "count": 3,
+          "same_family": true
+        },
+        {
+          "true": "ز",
+          "predicted": "ر",
+          "count": 3,
+          "same_family": true
+        },
+        {
+          "true": "ن",
+          "predicted": "ك",
+          "count": 3,
+          "same_family": false
+        }
+      ],
+      "answered_when_sure": 0.9842,
+      "accuracy_when_sure": 0.9873,
+      "distorted_test": {
+        "strength_1": 0.9717,
+        "strength_2": 0.9405
+      }
+    },
+    "no-augmentation": {
+      "parameters": 142780,
+      "accuracy": 0.9723,
+      "ci95": [
+        0.9637,
+        0.9798
+      ],
+      "top3_accuracy": 0.9982,
+      "temperature": 0.62,
+      "calibration_error_raw": 0.0741,
+      "calibration_error_calibrated": 0.007,
+      "errors_within_family": 0.3978,
+      "confusions": [
+        {
+          "true": "ظ",
+          "predicted": "ط",
+          "count": 8,
+          "same_family": true
+        },
+        {
+          "true": "ق",
+          "predicted": "ف",
+          "count": 7,
+          "same_family": true
+        },
+        {
+          "true": "ذ",
+          "predicted": "ز",
+          "count": 6,
+          "same_family": false
+        },
+        {
+          "true": "ز",
+          "predicted": "ذ",
+          "count": 5,
+          "same_family": false
+        },
+        {
+          "true": "ز",
+          "predicted": "ر",
+          "count": 5,
+          "same_family": true
+        },
+        {
+          "true": "ت",
+          "predicted": "ن",
+          "count": 4,
+          "same_family": false
+        },
+        {
+          "true": "ه",
+          "predicted": "و",
+          "count": 4,
+          "same_family": false
+        },
+        {
+          "true": "د",
+          "predicted": "ر",
+          "count": 3,
+          "same_family": false
+        }
+      ],
+      "answered_when_sure": 0.9765,
+      "accuracy_when_sure": 0.9845,
+      "distorted_test": {
+        "strength_1": 0.9437,
+        "strength_2": 0.8693
+      }
+    }
+  },
+  "baselines": {
+    "Logistic regression": {
+      "accuracy": 0.7923,
+      "ci95": [
+        0.7664,
+        0.8167
+      ],
+      "fit_seconds": 8.2
+    },
+    "k nearest neighbours": {
+      "accuracy": 0.8327,
+      "ci95": [
+        0.8119,
+        0.853
+      ],
+      "fit_seconds": 0.8
+    },
+    "PCA and RBF support vector machine": {
+      "accuracy": 0.8753,
+      "ci95": [
+        0.8554,
+        0.8932
+      ],
+      "fit_seconds": 6.7
+    }
+  }
+}
