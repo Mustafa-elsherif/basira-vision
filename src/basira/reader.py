@@ -43,6 +43,10 @@ class Reader:
 
     @torch.inference_mode()
     def read_ink(self, ink: np.ndarray, top: int = 3) -> list[Guess]:
+        if not 1 <= top <= len(LETTERS):
+            raise ValueError("top must be between 1 and 28")
+        if ink.ndim != 2 or ink.size > MAX_PIXELS or not np.isfinite(ink).all():
+            raise ValueError("expected a bounded, finite grayscale image")
         x = torch.from_numpy(normalize(ink))[None, None]
         if not x.any():
             return []

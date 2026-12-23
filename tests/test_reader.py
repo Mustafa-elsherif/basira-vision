@@ -57,3 +57,14 @@ def test_file_limits_do_not_change_process_settings(reader, tmp_path):
     original = Image.MAX_IMAGE_PIXELS
     assert not reader.read_file(path)
     assert Image.MAX_IMAGE_PIXELS == original
+
+
+@pytest.mark.parametrize("top", [-1, 0, 29])
+def test_invalid_result_count(reader, top):
+    with pytest.raises(ValueError, match="top"):
+        reader.read_ink(np.zeros((4, 4)), top)
+
+
+def test_invalid_pixels(reader):
+    with pytest.raises(ValueError, match="finite"):
+        reader.read_ink(np.full((4, 4), np.nan))
