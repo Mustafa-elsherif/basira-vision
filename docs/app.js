@@ -4,7 +4,7 @@
   const NAMES = "ألف باء تاء ثاء جيم حاء خاء دال ذال راء زاي سين شين صاد ضاد طاء ظاء عين غين فاء قاف كاف لام ميم نون هاء واو ياء".split(" ");
   const FAMILIES = ["بتث", "جحخ", "دذ", "رز", "سش", "صض", "طظ", "عغ", "فق"];
   const SURE = 0.6;
-  const pad = document.getElementById("pad"), ctx = pad.getContext("2d");
+  const pad = document.getElementById("pad"), ctx = pad.getContext("2d", { willReadFrequently: true });
   const result = document.getElementById("result"), target = document.getElementById("target");
   const nextButton = document.getElementById("next");
   let model = null, drawing = false, last = null, timer = 0, practice = null;
@@ -14,15 +14,19 @@
   function family(a, b) { return a !== b && FAMILIES.some((f) => f.includes(a) && f.includes(b)); }
 
   function reset() {
+    clearTimeout(timer);
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, pad.width, pad.height);
     ctx.strokeStyle = "#111"; ctx.lineWidth = 16; ctx.lineCap = ctx.lineJoin = "round";
     say(el("p", practice ? "اكتب الحرف المطلوب في المربع." : "ارسم حرفا في المربع.", "others"));
   }
 
   function point(e) { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; }
-  pad.addEventListener("pointerdown", (e) => { drawing = true; last = point(e); pad.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 8, 0, 7); ctx.fillStyle = "#111"; ctx.fill(); });
+  pad.addEventListener("pointerdown", (e) => { clearTimeout(timer); drawing = true; last = point(e); pad.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 8, 0, 7); ctx.fillStyle = "#111"; ctx.fill(); });
   pad.addEventListener("pointermove", (e) => { if (!drawing) return; const p = point(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; });
-  pad.addEventListener("pointerup", () => { drawing = false; clearTimeout(timer); timer = setTimeout(guess, 350); });
+  // Wait a moment after each stroke, because dots usually follow the body.
+  function lift() { if (!drawing) return; drawing = false; clearTimeout(timer); timer = setTimeout(guess, 500); }
+  pad.addEventListener("pointerup", lift);
+  pad.addEventListener("pointercancel", lift);
 
   function guess() {
     if (!model) return;
@@ -39,17 +43,18 @@
       else if (family(best.letter, practice)) lines.push(el("p", "قريب جدا. يبدو كأنه حرف " + name + "، فانتبه لعدد النقاط ومكانها.", "guess warn"));
       else lines.push(el("p", "يبدو كأنه حرف " + name + ". حاول مرة أخرى.", "guess warn"));
     } else {
-      const head = el("p", "", "guess"); head.append(el("b", best.letter), (best.probability >= SURE ? "حرف " : "ربما حرف ") + name + " (" + percent(best.probability) + ")");
+      const head = el("p", "", "guess"); head.append(el("b", best.letter), " ", (best.probability >= SURE ? "حرف " : "ربما حرف ") + name + " (" + percent(best.probability) + ")");
       lines.push(head);
       if (best.probability < SURE) lines.push(el("p", "لست متأكدا. جرب أن تكتب الحرف أكبر وأوضح.", "warn"));
     }
-    lines.push(el("p", "احتمالات أخرى: " + ranked.slice(1, 3).map((r) => r.letter + " " + percent(r.probability)).join("، "), "others"));
+    const others = ranked.slice(1, 3).filter((r) => r.probability >= 0.01);
+    if (others.length) lines.push(el("p", "احتمالات أخرى: " + others.map((r) => r.letter + " " + percent(r.probability)).join("، "), "others"));
     say(...lines);
   }
 
   function pick() {
     practice = model.letters[Math.floor(Math.random() * model.letters.length)];
-    target.replaceChildren("اكتب حرف ", el("b", practice), "(" + NAMES[model.letters.indexOf(practice)] + ")");
+    target.replaceChildren("اكتب حرف ", el("b", practice), " (" + NAMES[model.letters.indexOf(practice)] + ")");
     reset();
   }
 
