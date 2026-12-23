@@ -1,4 +1,4 @@
-"""Train on 40 writers, keeping the epoch that scores best on the other 8."""
+"""Train on 85% of the training pages and keep the epoch that scores best on the rest."""
 
 from __future__ import annotations
 

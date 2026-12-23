@@ -76,11 +76,6 @@ def main() -> None:
             hits = logits_of(model, shifted).argmax(1).numpy() == labels
             robust[f"strength_{strength:g}"] = round(float(hits.mean()), 4)
         entry["distorted_test"] = robust
-        started = time.perf_counter()
-        logits_of(model, x[:1])
-        for i in range(50):
-            logits_of(model, x[i : i + 1])
-        entry["python_ms_per_letter"] = round((time.perf_counter() - started) * 20, 2)
         report.setdefault("networks", {})[run] = entry
         print(run, entry["accuracy"], entry["ci95"])
 
