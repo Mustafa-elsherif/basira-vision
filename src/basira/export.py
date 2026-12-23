@@ -39,6 +39,7 @@ def save(folder: str | Path, model: LetterNet, valid_logits, valid_labels) -> fl
         "layers": layers,
     }
     (folder / "web.json").write_text(json.dumps(web, separators=(",", ":")))
+    (folder / "meta.json").write_text(json.dumps({"temperature": temperature}) + "\n")
     return temperature
 
 
@@ -46,7 +47,7 @@ def load(folder: str | Path) -> tuple[LetterNet, float]:
     folder = Path(folder)
     model = LetterNet()
     model.load_state_dict(load_file(folder / "model.safetensors"))
-    temperature = json.loads((folder / "web.json").read_text())["temperature"]
+    temperature = json.loads((folder / "meta.json").read_text())["temperature"]
     return model.eval(), float(temperature)
 
 

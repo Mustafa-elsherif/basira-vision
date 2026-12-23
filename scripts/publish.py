@@ -17,7 +17,7 @@ def main() -> None:
     target = ROOT / "src" / "basira" / "weights"
     target.mkdir(exist_ok=True)
     shutil.copy(source / "model.safetensors", target / "model.safetensors")
-    shutil.copy(source / "web.json", target / "web.json")
+    shutil.copy(source / "meta.json", target / "meta.json")
     shutil.copy(source / "web.json", ROOT / "docs" / "model.json")
     print(f"published {source.name}")
 
