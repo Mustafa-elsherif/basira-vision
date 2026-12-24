@@ -2,13 +2,17 @@
 
 [**Live Arabic demo**](https://mustafa-elsherif.github.io/basira-vision/) · [Release files](https://github.com/Mustafa-elsherif/basira-vision/releases) · [Private security reports](https://github.com/Mustafa-elsherif/basira-vision/security/advisories/new)
 
-ارسم حرفًا واحدًا على الشاشة وجرّب وضع التدريب. يتعرّف النموذج على الحروف المنفصلة فقط.
+**كراسة تقرأ خطك.** اكتب حرفًا عربيًا بإصبعك على ورقة مسطّرة كورق كراسات الخط، فتقرؤه شبكة صغيرة داخل المتصفح وتريك أول ثلاثة اختيارات وثقتها. وفي وضع التدريب تطلب منك حرفًا وتقول لك إن كان ما كتبته هو أو من عائلته.
 
-The browser evaluates the folded CNN locally. Draw one isolated character at a time. Predictions are suggestions for practice. Do not use them to grade learners.
+A practice book that reads your handwriting. Write one isolated Arabic letter on a ruled sheet and a 142,780-parameter CNN reads it in the browser, with calibrated confidence for its first three choices. Nothing is sent anywhere. Predictions are suggestions for practice; do not use them to grade learners.
 
-![Live browser interface](docs/images/live.png)
+![The practice sheet on a desk screen, with the letter baa read at 97%](docs/images/desk.webp)
 
-Draw one Arabic letter. See three predictions, practice a requested character, or inspect which letters are hardest to tell apart. The interactive page uses canvas and a compact convolutional network with no remote inference endpoint.
+<p align="center"><img src="docs/images/phone.webp" width="300" alt="The same sheet on a phone"></p>
+
+The page is set in Aref Ruqaa and Amiri, served from the site, and its photographs are of the tools the letters were written with for centuries: a knife trimming a reed pen, a pen from Roman Egypt and an Islamic stone inkwell. Below the sheet, the 28 letters are coloured by how often the network was right on the held-out scans; choose one to see what it was mistaken for.
+
+![The 28 letters, coloured by test accuracy, with dhal selected](docs/images/letters.webp)
 
 [Model performance](#results) · [Training log](docs/history.json) · [Data provenance](docs/DATA.md) · [Security](SECURITY.md)
 
@@ -74,4 +78,4 @@ The release used seed 7, AdamW, a one-cycle learning rate schedule and label smo
 
 ## Credits
 
-Mustafa ElSherif · [MIT code license](LICENSE). Data by Ahmed El-Sawy, Mohamed Loey and Hazem EL-Bakry. The original handwriting images are not bundled.
+Mustafa ElSherif · [MIT code license](LICENSE). Photographs and typefaces are credited in [CREDITS.md](CREDITS.md). Data by Ahmed El-Sawy, Mohamed Loey and Hazem EL-Bakry. The original handwriting images are not bundled.
