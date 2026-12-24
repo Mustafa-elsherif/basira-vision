@@ -1,24 +1,83 @@
-:root{--ink:#22201c;--soft:#6b655c;--paper:#fbf8f2;--line:#ddd5c7;--mark:#2f5d8a;--good:#2f6b3b;--warn:#8a5a12}
-@media (prefers-color-scheme:dark){:root{--ink:#ece6da;--soft:#a79f92;--paper:#1b1a17;--line:#3a3631;--mark:#8fb7e0;--good:#8cc79a;--warn:#e2b46b}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.8 "Noto Naskh Arabic","Geeza Pro",Tahoma,serif}
-main{max-width:40rem;margin:0 auto;padding:2.5rem 1.25rem}
-h1{margin:0;font-size:2.6rem;line-height:1.2}
-header p,footer p{color:var(--soft);margin:.4rem 0}
-nav{display:flex;gap:.5rem;margin:1.5rem 0 1rem}
-button{font:inherit;padding:.45rem 1.2rem;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-button[aria-pressed="true"],#next{background:var(--mark);border-color:var(--mark);color:var(--paper)}
-:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.board{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap}
-canvas{width:280px;height:280px;max-width:100%;aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
-.actions{display:flex;flex-direction:column;gap:.5rem}
-.target{font-size:1.2rem;margin:.5rem 0}
-.target b{display:inline-block;font-size:2.4rem;color:var(--mark);padding:0 .3rem}
-#result{min-height:9rem;margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1rem}
-.guess{font-size:1.1rem;margin:0}
-.guess b{display:inline-block;font-size:3rem;vertical-align:middle;padding-inline-end:.4rem}
-.others{color:var(--soft);margin:.2rem 0}
-.good{color:var(--good)}.warn{color:var(--warn)}
-footer{margin-top:2.5rem;font-size:.9rem}
-a{color:var(--mark)}
-summary{cursor:pointer;color:var(--mark)}select{font:inherit;background:#fff;padding:.3rem;border:1px solid var(--line);border-radius:6px}details{padding:1rem 0;border-top:1px solid var(--line)}
+/* A calligrapher's practice book: cream paper ruled in red-brown, a reed pen, ink. */
+@font-face { font-family: Ruqaa; font-weight: 400; font-display: swap; src: url(fonts/aref-ruqaa-arabic-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Ruqaa; font-weight: 700; font-display: swap; src: url(fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Amiri; font-weight: 400; font-display: swap; src: url(fonts/amiri-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+:root { --ink: #24180f; --dim: #6c5845; --paper: #f4ead6; --sheet: #fbf6ea; --rule: #a4432a; --gold: #b58a3a; --good: #2f6b3b; --warn: #9a5a12; --night: #2b1d14; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 20px/1.85 Amiri, "Noto Naskh Arabic", serif; }
+a { color: var(--rule); text-underline-offset: 5px; }
+h1, h2, p, figure { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--rule); outline-offset: 3px; }
+
+.hero { position: relative; isolation: isolate; color: #fbf3e2; padding: 54px clamp(20px, 6vw, 80px) 120px; min-height: 420px; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url(photos/carving.webp) 40% 55% / cover; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgb(43 29 20 / .93) 18%, rgb(43 29 20 / .55) 58%, rgb(43 29 20 / .1)), linear-gradient(to top, var(--paper), transparent 24%); }
+.name { font: 700 30px Ruqaa, serif; color: #e9c98f; }
+.hero h1 { font: 700 clamp(48px, 8vw, 92px)/1.3 Ruqaa, serif; margin-block: 6px 10px; }
+.lead { max-width: 30em; font-size: 21px; }
+
+.desk { position: relative; z-index: 1; max-width: 1120px; margin: -70px auto 0; padding-inline: clamp(12px, 3vw, 32px); display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.sheet { background: var(--sheet); padding: 22px 26px 24px; box-shadow: 0 18px 50px rgb(43 29 20 / .28); border: 1px solid #e3d4b5; }
+.modes { display: flex; gap: 8px; margin-block-end: 14px; }
+.modes button { border: 1px solid var(--rule); background: none; padding: 3px 18px; border-radius: 999px; color: var(--rule); }
+.modes button[aria-pressed="true"] { background: var(--rule); color: #fff8ec; }
+.model { display: flex; align-items: center; gap: 14px; margin-block-end: 10px; color: var(--dim); }
+.model { justify-content: center; }
+.model b { font: 700 64px/1.6 Ruqaa, serif; color: var(--ink); min-width: 1.6em; text-align: center; background: #fffdf7; border: 1px solid #e3d4b5; border-radius: 8px; }
+/* The canvas is transparent: what it reads is the ink alone, and the ruling is drawn behind it. */
+.paper { position: relative; width: min(100%, 408px); aspect-ratio: 1; margin-inline: auto; border: 2px solid var(--rule); outline: 1px solid var(--rule); outline-offset: 5px;
+  background: linear-gradient(transparent calc(68% - 1px), rgb(164 67 42 / .45) calc(68% - 1px), rgb(164 67 42 / .45) calc(68% + 1px), transparent calc(68% + 1px)),
+              repeating-linear-gradient(transparent 0 33px, rgb(181 138 58 / .16) 33px 34px), #fffdf7; }
+#pad { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.actions { display: flex; gap: 10px; justify-content: center; margin-block-start: 18px; }
+.actions button { border: 1px solid #cdb99a; background: #fffaf0; padding: 3px 20px; border-radius: 6px; }
+#next { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+
+.reading { padding-block-start: 86px; }
+.reading h2, .letters h2, .about h2 { font: 700 30px/1.4 Ruqaa, serif; color: var(--rule); }
+#result { min-height: 330px; margin-block-start: 10px; }
+.big { display: flex; align-items: center; gap: 24px; }
+.big b { font: 700 150px/1.5 Ruqaa, serif; min-width: 1.1em; text-align: center; }
+.big p { font-size: 24px; }
+.sure { display: block; color: var(--dim); font-size: 19px; }
+.bars { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; max-width: 420px; }
+.bars li { display: grid; grid-template-columns: 2.4em 1fr 3.4em; align-items: center; gap: 10px; }
+.bars b { font: 700 34px/1 Ruqaa, serif; text-align: center; }
+.bars span.bar { height: 10px; background: #e5d6b8; border-radius: 5px; overflow: hidden; }
+.bars span.bar i { display: block; height: 100%; background: var(--ink); border-radius: 5px; }
+.bars li:first-child span.bar i { background: var(--rule); }
+.note { color: var(--dim); }
+.good { color: var(--good); } .warn { color: var(--warn); }
+
+.letters { max-width: 1120px; margin: 80px auto 0; padding-inline: clamp(16px, 3vw, 32px); }
+.letters > p { color: var(--dim); }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-block: 18px 12px; }
+.grid button { border: 0; border-radius: 6px; padding: 6px 0 4px; color: var(--ink); display: grid; place-items: center; line-height: 1.2; }
+.grid button b { font: 700 42px/1.3 Ruqaa, serif; }
+.grid button span { font-size: 15px; }
+.grid button[aria-pressed="true"] { outline: 3px solid var(--rule); outline-offset: 2px; }
+#breakdown { min-height: 3.7em; font-size: 21px; }
+
+.tools { max-width: 1120px; margin: 80px auto 0; padding-inline: clamp(16px, 3vw, 32px); display: grid; grid-template-columns: 1.5fr 1fr; gap: 34px; align-items: center; }
+.pen { grid-column: 1 / -1; }
+.pen img { width: 100%; height: auto; mix-blend-mode: multiply; }
+figcaption { font-size: 16px; color: var(--dim); }
+.inkwell img { width: 100%; height: auto; border-radius: 4px; mix-blend-mode: multiply; }
+.about p + p { margin-block-start: 10px; }
+footer { max-width: 1120px; margin: 70px auto 0; padding: 18px clamp(16px, 3vw, 32px) 40px; border-block-start: 1px solid #d9c7a6; font-size: 16px; color: var(--dim); }
+
+@media (max-width: 860px) {
+  .hero { min-height: 0; padding-block-end: 100px; }
+  .hero::before { background-image: url(photos/carving-small.webp); }
+  .hero::after { background: linear-gradient(to top, var(--paper) 4%, rgb(43 29 20 / .7) 40%, rgb(43 29 20 / .62)); }
+  .desk { grid-template-columns: 1fr; }
+  .reading { padding-block-start: 0; }
+  #result { min-height: 240px; }
+  .big b { font-size: 110px; }
+  .grid { grid-template-columns: repeat(4, 1fr); }
+  .tools { grid-template-columns: 1fr; }
+  .inkwell { max-width: 360px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
