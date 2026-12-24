@@ -1,7 +1,6 @@
 """Exercise the public build on desktop and mobile, without external services."""
 
 import os
-import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -16,7 +15,7 @@ def exercise(page, width):
     page.goto(f"http://127.0.0.1:{http.server_port}/", wait_until="networkidle")
     page.locator("#result").filter(has_text="ارسم").wait_for()
     page.click("#mode-practice")
-    assert page.inner_text("#target b")
+    assert page.inner_text("#model-letter")
     page.click("#next")
     page.click("#mode-free")
     assert page.is_hidden("#target")
@@ -31,14 +30,16 @@ def exercise(page, width):
     page.mouse.up()
     page.locator(".guess").wait_for()
     assert "٪" in page.inner_text("#result")
-    page.click("summary")
-    page.select_option("#letter-picker", index=2)
-    assert "120" in page.inner_text("#breakdown")
+    assert page.locator("#grid button").count() == 28
+    page.locator("#grid button").nth(2).click()
+    assert "١٢٠" in page.inner_text("#breakdown")
     assert "تاء" in page.inner_text("#breakdown")
+    assert page.locator("#grid button").nth(2).get_attribute("aria-pressed") == "true"
+    # The fonts and photos are served by the site itself.
+    assert page.evaluate("document.fonts.check('700 40px Ruqaa')")
+    assert page.evaluate("[...document.images].every((i) => i.complete && i.naturalWidth > 0)")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     assert not errors, errors
-    if os.getenv("CAPTURE") and width == 1280:
-        page.screenshot(path="docs/images/live.png", full_page=True)
 
 
 if __name__ == "__main__":
@@ -47,9 +48,7 @@ if __name__ == "__main__":
         Thread(target=http.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch(
-                    executable_path=os.getenv("CHROME_BIN") or shutil.which("google-chrome")
-                )
+                browser = p.chromium.launch(channel=os.getenv("BROWSER_CHANNEL") or None)
                 for size in [(390, 844), (1280, 900)]:
                     tab = browser.new_page(
                         viewport=dict(zip(("width", "height"), size, strict=True))
