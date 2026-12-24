@@ -3,39 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>بصيرة: تعرف على الحروف المكتوبة بخط اليد</title>
+<title>بصيرة: كراسة تقرأ خطك</title>
+<meta name="description" content="Write an Arabic letter with your finger. A small network trained on 11,424 handwritten letters reads it, in your browser.">
+<meta name="theme-color" content="#2b1d14">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/aref-ruqaa-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<header>
-<h1>بصيرة</h1>
-<p>اكتب حرفا عربيا واحدا، وسيخمن بصيرة ما هو. كل شيء يعمل داخل متصفحك، ولا يرسل رسمك إلى أي مكان.</p>
+<header class="hero">
+  <p class="name">بصيرة</p>
+  <h1>كراسة تقرأ خطك</h1>
+  <p class="lead">اكتب حرفًا عربيًا بإصبعك أو بالفأرة، فتقرؤه شبكة صغيرة تعلّمت من ١١٬٤٢٤ حرفًا كتبتها أيدٍ مختلفة. كل شيء يجري في متصفحك، ولا يخرج رسمك منه.</p>
 </header>
-<nav aria-label="الوضع">
-<button type="button" id="mode-free" aria-pressed="true">اكتب بحرية</button>
-<button type="button" id="mode-practice" aria-pressed="false">تدرب على حرف</button>
-</nav>
-<p id="target" class="target" hidden></p>
-<div class="board">
-<canvas id="pad" width="280" height="280" aria-label="مساحة الكتابة. ارسم حرفا بالفأرة أو بإصبعك"></canvas>
-<div class="actions">
-<button type="button" id="clear">امسح</button>
-<button type="button" id="next" hidden>حرف آخر</button>
-</div>
-</div>
-<section id="result" aria-live="polite"></section>
-<details id="evaluation"><summary>ما الحروف التي يخلط بينها النموذج؟</summary>
-<p>نتائج صور الاختبار الممسوحة ضوئيًا. قد تختلف عن الكتابة بالإصبع.</p>
-<label for="letter-picker">اختر حرفًا </label><select id="letter-picker" disabled></select>
-<p id="breakdown" aria-live="polite"></p></details>
-<footer>
-<p>دقة النموذج على صور الاختبار المنفصلة عن التدريب موضحة في <a href="https://github.com/Mustafa-elsherif/basira-vision#results">صفحة المشروع</a>.</p>
-</footer>
+
+<main class="desk">
+  <section class="sheet" aria-label="الكراسة">
+    <nav class="modes" aria-label="الوضع">
+      <button type="button" id="mode-free" aria-pressed="true">اكتب بحرية</button>
+      <button type="button" id="mode-practice" aria-pressed="false">تدرّب على حرف</button>
+    </nav>
+    <div class="model" id="target" hidden>
+      <span>قلّد هذا الحرف</span>
+      <b id="model-letter"></b>
+      <span id="model-name"></span>
+    </div>
+    <div class="paper">
+      <canvas id="pad" width="280" height="280" aria-label="مساحة الكتابة. ارسم حرفًا واحدًا بالفأرة أو بإصبعك"></canvas>
+    </div>
+    <div class="actions">
+      <button type="button" id="clear">امسح</button>
+      <button type="button" id="next" hidden>حرف آخر</button>
+    </div>
+  </section>
+
+  <section class="reading" aria-labelledby="reading-title">
+    <h2 id="reading-title">ما قرأته الشبكة</h2>
+    <div id="result" aria-live="polite"></div>
+  </section>
 </main>
+
+<section class="letters" aria-labelledby="letters-title">
+  <h2 id="letters-title">الحروف الثمانية والعشرون، كما قرأتها على ٣٬٣٦٠ صورة لم ترها</h2>
+  <p>كل خانة حرف، ولونها بقدر ما أصابت الشبكة فيه من أول اختيار. اختر حرفًا لترى بأي حرف التبس.</p>
+  <div id="grid" class="grid"></div>
+  <p id="breakdown" aria-live="polite"></p>
+</section>
+
+<section class="tools">
+  <figure class="pen">
+    <img src="photos/pen.webp" alt="قلم من مصر في العصر الروماني" width="1400" height="224">
+    <figcaption>قلم من مصر في العصر الروماني، بين ٣٠ قبل الميلاد و٣٦٤ بعده. متحف المتروبوليتان.</figcaption>
+  </figure>
+  <div class="about">
+    <h2>من أين تعلّمت</h2>
+    <p>من <a href="https://github.com/mloey/Arabic-Handwritten-Characters-Dataset">قاعدة الحروف العربية المكتوبة بخط اليد</a> التي جمعها أحمد الصاوي ومحمد لؤي وحازم البكري: ١٦٬٨٠٠ حرف كتبها ستون شخصًا. تعلّمت من ١١٬٤٢٤ منها، واختير أفضل ما تعلّمته على ٢٬٠١٦ أخرى، ثم قيست على ٣٬٣٦٠ لم ترها، فأصابت من أول اختيار في ٩٨٫١٪ منها، وكان الصواب بين أول ثلاثة في ٩٩٫٨٥٪. البحث الذي نشر هذه البيانات بلغ ٩٤٫٩٪ على الصور نفسها.</p>
+    <p>هي تقرأ حرفًا منفصلًا واحدًا، لا كلمة. وثقتها مضبوطة: إذا قالت ٩٠٪ أصابت في نحو تسعين من كل مئة. اقتراحها للتدريب، فلا تُحكم به على متعلّم.</p>
+  </div>
+  <figure class="inkwell">
+    <img src="photos/inkwell.webp" alt="محبرة إسلامية من الحجر منقوشة" width="900" height="638">
+    <figcaption>محبرة إسلامية، متحف باردو.</figcaption>
+  </figure>
+</section>
+
+<footer>
+  <p>الصور: سكين يبري قلم القصب، تصوير فيصل سومادي (Faizal Somadi)؛ والمحبرة، تصوير Sami Mlouhi؛ وكلتاهما بترخيص CC BY-SA 4.0. والقلم من متحف المتروبوليتان، ملكية عامة. الخطان: رقعة عارف وأميري، بترخيص OFL.</p>
+  <p lang="en" dir="ltr">Built by <a href="https://github.com/Mustafa-elsherif">Mustafa ElSherif</a> · <a href="https://github.com/Mustafa-elsherif/basira-vision">Code and evaluation</a></p>
+</footer>
 <script src="basira.js"></script>
 <script src="app.js"></script>
 <script src="breakdown.js"></script>
