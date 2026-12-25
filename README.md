@@ -20,6 +20,8 @@ The page is set in Aref Ruqaa and Amiri, served from the site, and its photograp
 
 The selected **142,780 parameter** CNN was evaluated on **3,360 held-out scans**. All methods used the same fitting subset.
 
+![Letters read correctly at the first try. Share of held-out scans.](docs/diagrams/results.webp)
+
 | Method | Top-1 | Top-3 |
 |---|---:|---:|
 | Logistic regression | 79.26% | — |
@@ -39,6 +41,10 @@ The top-three column measures how often the right letter appears among three cho
 2. Run five convolutional layers with batch normalization and ReLU, three max-pooling stages, global averaging and a 28-class head. Training adds geometric and stroke variation without mirroring.
 3. Fold normalization parameters into the convolutions and export float arrays for the browser. Tests compare the released JavaScript scores to PyTorch on the same inputs.
 4. Show a confidence warning below 60% and compare dot patterns during practice. A confident prediction can still be wrong.
+
+## How it works
+
+![How it works. Drawing: One isolated letter on a ruled sheet. Clean-up: Centred and scaled like the scans it learned from. CNN: 142,780 parameters, in the browser. Calibration: Confidence that means what it says. Three choices: The first is right 98.10% of the time, one of three 99.85%.](docs/diagrams/how-it-works.webp)
 
 ## Run locally
 
